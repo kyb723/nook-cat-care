@@ -44,6 +44,8 @@ for(const viewport of [{width:1440,height:1000},{width:390,height:844}]){
  };
  await page.goto(origin);
  assert.equal(await page.locator('html').getAttribute('lang'),'zh-Hant');
+ assert.doesNotMatch(await text('.price-note'),/港島|Hong Kong Island|HK\$10/);
+ assert.match(await text('.price-note'),/其他地區歡迎 WhatsApp 查詢/);
  assert.equal(await page.locator('[data-contact=tel]').getAttribute('href'),'tel:+85292885723');
  assert.equal(await page.locator('[data-contact=instagram]').getAttribute('href'),'https://www.instagram.com/nookcatcare/');
  assert.equal(await page.locator('img').evaluateAll(imgs=>imgs.every(img=>img.complete&&img.naturalWidth>0)),true);
@@ -64,6 +66,10 @@ for(const viewport of [{width:1440,height:1000},{width:390,height:844}]){
  await page.locator('[data-set-lang=en]').first().click();
  assert.equal(await page.locator('html').getAttribute('lang'),'en');
  assert.match(await text('#preferred-time'),/preferred visit time/);
+ assert.deepEqual(
+   await page.locator('#f-area option').evaluateAll(options=>options.map(option=>option.value)),
+   ['', 'tko', 'shatin', 'fotan', 'taipo', 'other']
+ );
  await choose(24);
  await btn.click();
  assert.equal(await page.evaluate(()=>window.draftWhatsApp),undefined);
@@ -81,30 +87,33 @@ for(const viewport of [{width:1440,height:1000},{width:390,height:844}]){
  assert.match(message,/Date: 2026-11-24/);
  assert.match(message,/District: Tseung Kwan O/);
  assert.doesNotMatch(message,/Notes:|Time:|00:00/);
- await page.locator('#f-area').selectOption('island');
- assert.equal(await text('#sum-total'),'HK$210');
  await page.locator('label[for=svc-daily]').click();
- assert.equal(await text('#sum-total'),'HK$210');
+ assert.equal(await text('#sum-total'),'HK$200');
  await choose(26);
- assert.equal(await text('#sum-total'),'HK$380');
+ assert.equal(await text('#sum-total'),'HK$360');
  assert.match(await getMessage(),/Date: 2026-11-24, 2026-11-26/);
  await page.locator('label[for=svc-twice]').click();
  assert.equal(await date(26).isDisabled(),true);
  assert.equal(await date(26).getAttribute('aria-pressed'),'false');
- assert.equal(await text('#sum-total'),'HK$380');
+ assert.equal(await text('#sum-total'),'HK$360');
  await choose(27);
- assert.equal(await text('#sum-total'),'HK$760');
- assert.equal(await text('#sum-transport'),'HK$40 (4 × HK$10)');
+ assert.equal(await text('#sum-total'),'HK$720');
+ assert.equal(await text('#sum-transport'),'HK$0');
  await page.locator('#f-area').selectOption('other');
- assert.equal(await text('#sum-total'),'HK$720 plus transport to be confirmed');
- await page.locator('#f-area').selectOption('island');
+ await fill('district','Central');
+ assert.equal(await text('#sum-total'),'HK$720 (any transport fee to be confirmed)');
+ assert.equal(await text('#sum-transport'),'To be confirmed');
  await fill('notes','Prefer after 17:00 & flexible.');
  message=await getMessage();
  assert.match(message,/Service: Twice daily/);
  assert.match(message,/Notes: Prefer after 17:00 & flexible\./);
- assert.match(message,/Est\. total: HK\$760/);
+ assert.ok(message.includes('Est. total: HK$720 (any transport fee to be confirmed)'));
+ assert.match(message,/District: Other area · Central/);
+ assert.match(message,/Transport: To be confirmed/);
  await page.locator('[data-set-lang=tc]').first().click();
- assert.equal(await page.locator('#f-area').inputValue(),'island');
+ assert.equal(await page.locator('#f-area').inputValue(),'other');
+ assert.equal(await text('#sum-total'),'HK$720（如有交通費，另行確認）');
+ assert.equal(await text('#sum-transport'),'待確認');
  assert.match(await text('#preferred-time'),/實際探訪時間將於確認預約時安排/);
  assert.match(await getMessage(),/日期: 2026-11-24、2026-11-27/);
  await page.locator('[data-set-lang=en]').first().click();

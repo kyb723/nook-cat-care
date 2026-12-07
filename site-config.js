@@ -6,8 +6,7 @@ const NOOK = {
   pricing: {
     single: 200,
     dailyMultiple: 180,
-    twiceDaily: 360,
-    islandPerVisit: 10
+    twiceDaily: 360
   }
 };
 

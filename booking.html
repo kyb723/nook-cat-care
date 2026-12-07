@@ -393,8 +393,7 @@ h3{font-size:1.1rem;letter-spacing:0}
         <div class="card">
           <h2><span class="step-n">3</span> <span data-lang="tc">留低資料</span><span data-lang="en">Your details</span></h2>
           <p class="hint"><span data-lang="tc">主要服務地區：將軍澳、沙田、火炭及大埔。</span><span data-lang="en">Primary service areas: Tseung Kwan O, Sha Tin, Fo Tan and Tai Po.</span>
-      <span data-lang="tc">港島地區每次探訪另收 <span data-price="islandPerVisit"></span> 交通費。</span><span data-lang="en">Hong Kong Island: <span data-price="islandPerVisit"></span> transport surcharge per visit.</span>
-      <span data-lang="tc">其他地區歡迎 <a data-contact="whatsapp">WhatsApp 查詢</a>，服務安排及交通費需另行確認。</span><span data-lang="en">For other areas, <a data-contact="whatsapp">enquire on WhatsApp</a> to confirm availability and any transport surcharge.</span></p>
+            <span data-lang="tc">其他地區歡迎 <a data-contact="whatsapp">WhatsApp 查詢</a>，服務安排及交通費需另行確認。</span><span data-lang="en">For other areas, <a data-contact="whatsapp">enquire on WhatsApp</a> to confirm availability and any transport surcharge.</span></p>
           <form id="booking-form">
             <div class="form-grid">
               <div class="field">
@@ -652,7 +651,6 @@ const districts={
   shatin: ['沙田','Sha Tin'],
   fotan: ['火炭','Fo Tan'],
   taipo: ['大埔','Tai Po'],
-  island: ['港島','Hong Kong Island'],
   other: ['其他地區','Other area']
 };
 function renderAreaOptions(){
@@ -675,24 +673,18 @@ area.addEventListener('change',renderSummary);
 form.addEventListener('submit',event=>event.preventDefault());
 
 function estimate(){
-  const {pricing}=NOOK;
   const count=selected.size;
-  const service=currentService();
-  const visits=count*(service==='twice'?2:1);
-  const rate=service==='twice'?pricing.twiceDaily:service==='daily'&&count>1?pricing.dailyMultiple:pricing.single;
-  const base=count*rate;
-  const money=amount=>'HK$'+amount;
-  const pending=lang==='tc'?'待確認':'To be confirmed';
   if(!count)return {transport:'—',total:'—'};
+  const {pricing}=NOOK;
+  const service=currentService();
+  const rate=service==='twice'?pricing.twiceDaily:service==='daily'&&count>1?pricing.dailyMultiple:pricing.single;
+  const base='HK$'+count*rate;
   if(!area.value||area.value==='other'){
-    const qualifier=lang==='tc'?'另加待確認交通費':'plus transport to be confirmed';
-    return {transport:pending,total:money(base)+' '+qualifier};
+    const pending=lang==='tc'?'待確認':'To be confirmed';
+    const qualifier=lang==='tc'?'（如有交通費，另行確認）':' (any transport fee to be confirmed)';
+    return {transport:pending,total:base+qualifier};
   }
-  const surcharge=area.value==='island'?visits*pricing.islandPerVisit:0;
-  return {
-    transport:money(surcharge)+(surcharge?` (${visits} × ${money(pricing.islandPerVisit)})`:''),
-    total:money(base+surcharge)
-  };
+  return {transport:'HK$0',total:base};
 }
 function renderSummary(){
   const t=L[lang];
