@@ -6,7 +6,7 @@ const origin=process.env.NOOK_TEST_ORIGIN||'http://127.0.0.1:8765';
 (async()=>{
 const browser=await chromium.launch({executablePath:process.env.NOOK_CHROMIUM||'/usr/bin/chromium',args:['--no-sandbox','--disable-dev-shm-usage','--no-proxy-server'],timeout:15000});
 try{
-for(const viewport of [{width:1440,height:1000},{width:390,height:844}]){
+for(const viewport of [{width:1440,height:1000},{width:390,height:844},{width:320,height:700}]){
  const mobile=viewport.width<500;
  const context=await browser.newContext({viewport,timezoneId:'America/Los_Angeles',reducedMotion:'reduce'});
  const page=await context.newPage();
@@ -42,10 +42,15 @@ for(const viewport of [{width:1440,height:1000},{width:390,height:844}]){
    assert.match(url.href,/%26/);
    return url.searchParams.get('text');
  };
- await page.goto(origin);
+ await page.goto(origin+'/');
  assert.equal(await page.locator('html').getAttribute('lang'),'zh-Hant');
- assert.doesNotMatch(await text('.price-note'),/港島|Hong Kong Island|HK\$10/);
- assert.match(await text('.price-note'),/其他地區歡迎 WhatsApp 查詢/);
+ assert.doesNotMatch(await text('.price-note'),/港島|Hong Kong Island|其他地區|other areas|transport surcharge/i);
+ assert.match(await text('.price-note'),/現時只服務將軍澳、沙田、火炭及大埔/);
+ assert.match(await text('.price-note'),/only in Tseung Kwan O, Sha Tin, Fo Tan and Tai Po/);
+ assert.match(await text('.price-card.featured .amount'),/HK\$180.*2\+ days/);
+ assert.doesNotMatch(await text('#pricing'),/最多人揀|most booked/i);
+ assert.doesNotMatch(await text('#faq'),/餵藥|medication/i);
+ assert.equal(await page.locator('.price-note [data-lang=tc] a').getAttribute('href'),'https://wa.me/85292885723');
  assert.equal(await page.locator('[data-contact=tel]').getAttribute('href'),'tel:+85292885723');
  assert.equal(await page.locator('[data-contact=instagram]').getAttribute('href'),'https://www.instagram.com/nookcatcare/');
  assert.equal(await page.locator('img').evaluateAll(imgs=>imgs.every(img=>img.complete&&img.naturalWidth>0)),true);
@@ -68,8 +73,9 @@ for(const viewport of [{width:1440,height:1000},{width:390,height:844}]){
  assert.match(await text('#preferred-time'),/preferred visit time/);
  assert.deepEqual(
    await page.locator('#f-area option').evaluateAll(options=>options.map(option=>option.value)),
-   ['', 'tko', 'shatin', 'fotan', 'taipo', 'other']
+   ['', 'tko', 'shatin', 'fotan', 'taipo']
  );
+ assert.match(await text('#booking-coverage'),/We do not administer medication/);
  await choose(24);
  await btn.click();
  assert.equal(await page.evaluate(()=>window.draftWhatsApp),undefined);
@@ -77,11 +83,25 @@ for(const viewport of [{width:1440,height:1000},{width:390,height:844}]){
  await fill('name','Fixture & Test');
  await fill('phone','00000000');
  await fill('email','fixture@example.test');
- await page.locator('#f-area').selectOption('tko');
  await fill('cat-count','1');
  await fill('cat','Fixture Cat');
+ await btn.click();
+ assert.equal(await page.evaluate(()=>window.draftWhatsApp),undefined);
+ assert.equal(await page.locator('#f-area').evaluate(el=>el.validity.valueMissing),true);
+ await page.locator('#f-area').evaluate(el=>{
+   el.add(new Option('Central','other'));
+   el.value='other';
+ });
+ await btn.click();
+ await page.locator('#submit-email').click();
+ assert.equal(await page.evaluate(()=>window.draftWhatsApp),undefined);
+ assert.equal(await page.locator('#send-status').isHidden(),true);
+ assert.equal(emails.length,0);
+ assert.match(await page.locator('#f-area').evaluate(el=>el.validationMessage),/must be in/);
+ await page.locator('#f-area option[value=other]').evaluate(el=>el.remove());
+ await page.locator('#f-area').selectOption('tko');
  assert.equal(await text('#sum-total'),'HK$200');
- assert.equal(await text('#sum-transport'),'HK$0');
+ assert.equal(await page.locator('#sum-transport').count(),0);
  assert.match(await text('#sum-date'),/24 Nov 2026/);
  let message=await getMessage();
  assert.match(message,/Date: 2026-11-24/);
@@ -98,28 +118,27 @@ for(const viewport of [{width:1440,height:1000},{width:390,height:844}]){
  assert.equal(await text('#sum-total'),'HK$360');
  await choose(27);
  assert.equal(await text('#sum-total'),'HK$720');
- assert.equal(await text('#sum-transport'),'HK$0');
- await page.locator('#f-area').selectOption('other');
- await fill('district','Central');
- assert.equal(await text('#sum-total'),'HK$720 (any transport fee to be confirmed)');
- assert.equal(await text('#sum-transport'),'To be confirmed');
+ await page.locator('#f-area').selectOption('taipo');
  await fill('notes','Prefer after 17:00 & flexible.');
  message=await getMessage();
  assert.match(message,/Service: Twice daily/);
  assert.match(message,/Notes: Prefer after 17:00 & flexible\./);
- assert.ok(message.includes('Est. total: HK$720 (any transport fee to be confirmed)'));
- assert.match(message,/District: Other area · Central/);
- assert.match(message,/Transport: To be confirmed/);
+ assert.match(message,/Est\. total: HK\$720\n/);
+ assert.match(message,/District: Tai Po/);
+ assert.doesNotMatch(message,/09:00|21:00|Transport:/);
  await page.locator('[data-set-lang=tc]').first().click();
- assert.equal(await page.locator('#f-area').inputValue(),'other');
- assert.equal(await text('#sum-total'),'HK$720（如有交通費，另行確認）');
- assert.equal(await text('#sum-transport'),'待確認');
+ assert.equal(await page.locator('#f-area').inputValue(),'taipo');
+ assert.equal(await text('#sum-total'),'HK$720');
+ assert.match(await text('#booking-coverage'),/現階段暫不提供餵藥或其他藥物施用服務/);
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
  assert.match(await text('#preferred-time'),/實際探訪時間將於確認預約時安排/);
- assert.match(await getMessage(),/日期: 2026-11-24、2026-11-27/);
+ const chineseMessage=await getMessage();
+ assert.match(chineseMessage,/日期: 2026-11-24、2026-11-27/);
+ assert.match(chineseMessage,/地區: 大埔/);
  await page.locator('[data-set-lang=en]').first().click();
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
  await page.evaluate(()=>window.scrollTo(0,0));
- if(out)await page.screenshot({path:out+'/booking-'+(mobile?'mobile':'desktop')+'.png',fullPage:true});
+ if(out&&viewport.width>=390)await page.screenshot({path:out+'/booking-'+(mobile?'mobile':'desktop')+'.png',fullPage:true});
  failEmail=true;
  await page.locator('#submit-email').click();
  await page.waitForFunction(()=>document.querySelector('#send-status').textContent.includes('didn'));
@@ -135,7 +154,7 @@ for(const viewport of [{width:1440,height:1000},{width:390,height:844}]){
  assert.equal(await page.locator('html').getAttribute('lang'),'en');
  assert.equal(await btn.isDisabled(),true);
  await page.goBack();
- assert.equal(new URL(page.url()).pathname,'/');
+ assert.equal(new URL(page.url()).pathname,new URL(origin+'/').pathname);
  assert.equal(await page.locator('html').getAttribute('lang'),'en');
  failSheet=true;
  await page.goto(origin+'/booking.html');
@@ -144,7 +163,7 @@ for(const viewport of [{width:1440,height:1000},{width:390,height:844}]){
  assert.equal(await btn.isDisabled(),true);
  assert.deepEqual(errors,[]);
  assert.deepEqual(missing,[]);
- console.log('PASS '+viewport.width+'px: navigation, language, dates, package rates, transport, validation, mocked WhatsApp/email, reload/back, assets, and feed failure.');
+ console.log('PASS '+viewport.width+'px: navigation, language, dates, package rates, district restrictions, mocked WhatsApp/email, reload/back, assets, and feed failure.');
  await context.close();
 }
 }finally{await browser.close();}

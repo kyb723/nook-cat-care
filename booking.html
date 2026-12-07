@@ -111,6 +111,13 @@ h3{font-size:1.1rem;letter-spacing:0}
 }
 .back-link{font-weight:700;font-size:.95rem;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:.4em}
 .back-link:hover{text-decoration:underline;text-decoration-color:var(--biscuit);text-decoration-thickness:2px}
+@media (max-width:360px){
+  .site-header .wrap{gap:.4rem;padding-inline:12px}
+  .site-header .brand{gap:.35rem}
+  .site-header .brand-icon{height:30px}
+  .site-header .brand-wordmark{height:24px}
+  .site-header .lang-toggle button{padding-inline:.65em}
+}
 
 /* ============ Booking layout ============ */
 .booking-hero{padding:clamp(40px,6vw,64px) 0 clamp(24px,3vw,36px)}
@@ -351,15 +358,15 @@ h3{font-size:1.1rem;letter-spacing:0}
         <div class="service-option">
           <input type="radio" name="service" id="svc-daily" value="daily">
           <label for="svc-daily">
-            <span class="s-name"><span><span data-lang="tc">每日探訪</span><span data-lang="en">Daily visit</span></span> <span class="s-price"><span data-price="dailyMultiple"></span><span data-lang="tc">/次</span><span data-lang="en">/visit</span></span></span>
-            <span class="s-desc"><span data-lang="tc">每日 30-45 分鐘 · 兩日或以上每次 <span data-price="dailyMultiple"></span></span><span data-lang="en">One 30-45 min visit a day · <span data-price="dailyMultiple"></span>/visit for 2+ days</span></span>
+            <span class="s-name"><span><span data-lang="tc">每日探訪</span><span data-lang="en">Daily visit</span></span> <span class="s-price"><span data-price="dailyMultiple"></span><span data-lang="tc">/次（兩日或以上）</span><span data-lang="en">/visit (2+ days)</span></span></span>
+            <span class="s-desc"><span data-lang="tc">每日一次，每次約 30–45 分鐘。只需一日嘅話，每次 <span data-price="single"></span>。</span><span data-lang="en">One visit a day, about 30–45 minutes per visit. A single day costs <span data-price="single"></span>.</span></span>
           </label>
         </div>
         <div class="service-option">
           <input type="radio" name="service" id="svc-twice" value="twice">
           <label for="svc-twice">
             <span class="s-name"><span><span data-lang="tc">每日兩次</span><span data-lang="en">Twice daily</span></span> <span class="s-price"><span data-price="twiceDaily"></span><span data-lang="tc">/日</span><span data-lang="en">/day</span></span></span>
-            <span class="s-desc"><span data-lang="tc">每日兩次上門探訪</span><span data-lang="en">Two home visits per day</span></span>
+            <span class="s-desc"><span data-lang="tc">每日兩次，每次約 30–45 分鐘</span><span data-lang="en">Two visits a day, about 30–45 minutes per visit</span></span>
           </label>
         </div>
       </div>
@@ -392,8 +399,12 @@ h3{font-size:1.1rem;letter-spacing:0}
       <div>
         <div class="card">
           <h2><span class="step-n">3</span> <span data-lang="tc">留低資料</span><span data-lang="en">Your details</span></h2>
-          <p class="hint"><span data-lang="tc">主要服務地區：將軍澳、沙田、火炭及大埔。</span><span data-lang="en">Primary service areas: Tseung Kwan O, Sha Tin, Fo Tan and Tai Po.</span>
-            <span data-lang="tc">其他地區歡迎 <a data-contact="whatsapp">WhatsApp 查詢</a>，服務安排及交通費需另行確認。</span><span data-lang="en">For other areas, <a data-contact="whatsapp">enquire on WhatsApp</a> to confirm availability and any transport surcharge.</span></p>
+          <p class="hint" id="booking-coverage">
+            <span data-lang="tc">現時只服務將軍澳、沙田、火炭及大埔。現階段暫不提供餵藥或其他藥物施用服務。</span>
+            <span data-lang="en">Service is currently available only in Tseung Kwan O, Sha Tin, Fo Tan and Tai Po. We do not administer medication.</span>
+            <span data-lang="tc">如有疑問，可 <a data-contact="whatsapp">WhatsApp 聯絡我哋</a>。</span>
+            <span data-lang="en">For questions, <a data-contact="whatsapp">contact us on WhatsApp</a>.</span>
+          </p>
           <form id="booking-form">
             <div class="form-grid">
               <div class="field">
@@ -409,12 +420,8 @@ h3{font-size:1.1rem;letter-spacing:0}
                 <input id="f-email" name="email" type="email" autocomplete="email">
               </div>
               <div class="field">
-                <label for="f-area"><span data-lang="tc">地區</span><span data-lang="en">District</span></label>
-                <select id="f-area" name="area" required></select>
-              </div>
-              <div class="field">
-                <label for="f-district"><span data-lang="tc">詳細地區（可選填）</span><span data-lang="en">District details (optional)</span></label>
-                <input id="f-district" name="district" type="text">
+                <label for="f-area"><span data-lang="tc">探訪地址所在區域</span><span data-lang="en">Visit address district</span></label>
+                <select id="f-area" name="area" aria-describedby="booking-coverage" required></select>
               </div>
               <div class="field">
                 <label for="f-cat-count"><span data-lang="tc">貓咪數目</span><span data-lang="en">Cat count</span></label>
@@ -440,7 +447,6 @@ h3{font-size:1.1rem;letter-spacing:0}
           <dl class="summary-rows">
             <div><dt><span data-lang="tc">服務</span><span data-lang="en">Service</span></dt><dd id="sum-service">—</dd></div>
             <div><dt><span data-lang="tc">日期</span><span data-lang="en">Days</span></dt><dd id="sum-date">—</dd></div>
-            <div><dt><span data-lang="tc">交通費</span><span data-lang="en">Transport</span></dt><dd id="sum-transport">—</dd></div>
             <div><dt><span data-lang="tc">預計費用</span><span data-lang="en">Est. total</span></dt><dd id="sum-total">—</dd></div>
           </dl>
           <div class="summary-actions">
@@ -497,6 +503,8 @@ const L={
     days:n=>`${n} 日`,
     waGreeting:'你好 Nook Cat Care！我想查詢預約：',
     labels:{service:'服務',date:'日期',days:'日數',total:'預計費用',name:'名字',phone:'電話',email:'Email',district:'地區',catCount:'貓咪數目',cat:'貓咪名字',notes:'備註'},
+    chooseDistrict:'請選擇探訪地址所在區域',
+    invalidDistrict:'請選擇將軍澳、沙田、火炭或大埔嘅探訪地址。',
     emailSubject:'預約探訪 — Nook Cat Care',
     sending:'傳送緊……',
     sent:'查詢已送出，我哋會喺一日之內回覆。',
@@ -512,6 +520,8 @@ const L={
     days:n=>`${n} day${n>1?'s':''}`,
     waGreeting:'Hello Nook Cat Care! I would like to enquire about a booking:',
     labels:{service:'Service',date:'Date',days:'Days',total:'Est. total',name:'Name',phone:'Phone',email:'Email',district:'District',catCount:'Cat count',cat:'Cat name(s)',notes:'Notes'},
+    chooseDistrict:'Choose the district of the visit address',
+    invalidDistrict:'The visit address must be in Tseung Kwan O, Sha Tin, Fo Tan or Tai Po.',
     emailSubject:'Booking request — Nook Cat Care',
     sending:'Sending…',
     sent:'Enquiry sent. We\'ll reply within one day.',
@@ -640,23 +650,24 @@ const form=document.getElementById('booking-form');
 const area=document.getElementById('f-area');
 const sumService=document.getElementById('sum-service');
 const sumDate=document.getElementById('sum-date');
-const sumTransport=document.getElementById('sum-transport');
 const sumTotal=document.getElementById('sum-total');
 const btnWA=document.getElementById('submit-wa');
 const btnEmail=document.getElementById('submit-email');
 
 const districts={
-  '': ['請選擇地區','Choose your district or area'],
   tko: ['將軍澳','Tseung Kwan O'],
   shatin: ['沙田','Sha Tin'],
   fotan: ['火炭','Fo Tan'],
-  taipo: ['大埔','Tai Po'],
-  other: ['其他地區','Other area']
+  taipo: ['大埔','Tai Po']
 };
 function renderAreaOptions(){
   const value=area.value;
-  area.replaceChildren(...Object.entries(districts).map(([key,labels])=>new Option(labels[lang==='tc'?0:1],key)));
-  area.value=value;
+  area.replaceChildren(
+    new Option(L[lang].chooseDistrict,''),
+    ...Object.entries(districts).map(([key,labels])=>new Option(labels[lang==='tc'?0:1],key))
+  );
+  area.value=Object.hasOwn(districts,value)?value:'';
+  area.setCustomValidity('');
 }
 function requestedDates(){return [...selected].sort();}
 
@@ -669,31 +680,23 @@ document.getElementById('service-picker').addEventListener('change',()=>{
   }
   renderCalendar();renderSummary();
 });
-area.addEventListener('change',renderSummary);
+area.addEventListener('change',()=>area.setCustomValidity(''));
 form.addEventListener('submit',event=>event.preventDefault());
 
 function estimate(){
   const count=selected.size;
-  if(!count)return {transport:'—',total:'—'};
+  if(!count)return '—';
   const {pricing}=NOOK;
   const service=currentService();
   const rate=service==='twice'?pricing.twiceDaily:service==='daily'&&count>1?pricing.dailyMultiple:pricing.single;
-  const base='HK$'+count*rate;
-  if(!area.value||area.value==='other'){
-    const pending=lang==='tc'?'待確認':'To be confirmed';
-    const qualifier=lang==='tc'?'（如有交通費，另行確認）':' (any transport fee to be confirmed)';
-    return {transport:pending,total:base+qualifier};
-  }
-  return {transport:'HK$0',total:base};
+  return 'HK$'+count*rate;
 }
 function renderSummary(){
   const t=L[lang];
   const keys=requestedDates();
-  const {transport,total}=estimate();
   sumService.textContent=t.services[currentService()];
   sumDate.textContent=keys.length?keys.map(k=>t.dateFmt(parseKey(k))).join(t.joiner):'—';
-  sumTransport.textContent=transport;
-  sumTotal.textContent=total;
+  sumTotal.textContent=estimate();
   const complete=keys.length>0&&keys.every(isAvailable);
   const ready=complete&&!sent&&!sending;
   btnWA.disabled=!ready;btnEmail.disabled=!ready;
@@ -711,16 +714,16 @@ function buildMessage(){
   }
   const f=id=>document.getElementById(id).value.trim();
   const keys=requestedDates();
-  if(!keys.length||!keys.every(isAvailable)||!form.reportValidity())return null;
-  const {transport,total}=estimate();
-  const district=[area.selectedOptions[0].textContent,f('f-district')].filter(Boolean).join(' · ');
+  const supportedDistrict=Object.hasOwn(districts,area.value);
+  area.setCustomValidity(supportedDistrict?'':t.invalidDistrict);
+  if(!keys.length||!keys.every(isAvailable)||!form.reportValidity()||!supportedDistrict)return null;
+  const district=districts[area.value][lang==='tc'?0:1];
   const lines=[
     t.waGreeting,
     `${t.labels.service}: ${t.services[currentService()]}`,
     `${t.labels.date}: ${keys.join(t.joiner)}`,
     `${t.labels.days}: ${t.days(keys.length)}`,
-    `${lang==='tc'?'交通費':'Transport'}: ${transport}`,
-    `${t.labels.total}: ${total}`,
+    `${t.labels.total}: ${estimate()}`,
     `${t.labels.name}: ${f('f-name')}`,
     `${t.labels.phone}: ${f('f-phone')}`,
     `${t.labels.district}: ${district}`,

@@ -10,13 +10,13 @@ web
 
 ## Users
 
-Nook Cat Care primarily serves cat owners in Tseung Kwan O, Sha Tin, Fo Tan and Tai Po. Other areas can enquire via WhatsApp to confirm service and any surcharge. The service is for cat owners, especially people who travel, work long hours, or need temporary help while their cats remain at home. The primary audience values familiar routines, cleanliness, careful handling of their home and keys, and clear evidence that each visit was completed. The service is particularly relevant to owners of shy, senior, anxious, routine-sensitive, or multiple cats.
+Nook Cat Care serves cat owners in Tseung Kwan O, Sha Tin, Fo Tan and Tai Po only. The service is for cat owners, especially people who travel, work long hours, or need temporary help while their cats remain at home. The primary audience values familiar routines, cleanliness, careful handling of their home and keys, and clear evidence that each visit was completed. The service is particularly relevant to owners of shy, senior, anxious, routine-sensitive, or multiple cats.
 
 The website is primarily Traditional Chinese with a complete English version. Visitors need to understand availability, assess trust, and book comfortably from both mobile and desktop devices.
 
 ## Product Purpose
 
-Nook Cat Care provides home-visit cat sitting so cats can remain in the environment they know while their owners are away. Each visit covers the agreed care routine, including food, water, litter care, basic wellbeing checks, and interaction appropriate to the individual cat. Owners receive photos, videos, and visit notes for reassurance.
+Nook Cat Care provides home-visit cat sitting so cats can remain in the environment they know while their owners are away. Each visit covers the agreed care routine, including food, water, litter care, basic wellbeing checks, and interaction appropriate to the individual cat. Owners receive photos, videos, and visit notes for reassurance. Medication administration is unavailable.
 
 The website's primary job is to let customers choose a service and available dates, then send an enquiry. The team confirms each booking and arranges visit times in its reply.
 
